@@ -11,6 +11,7 @@ export interface SeoLandingPageContent {
   h1: string;
   intro: string;
   showDemo?: boolean;
+  trialSteps?: string[];
   screenshot: {
     src: string;
     alt: string;
@@ -66,6 +67,14 @@ export function SeoLandingPage({ page }: SeoLandingPageProps) {
             {page.showDemo ? "Watch the demo" : "View pricing"}
           </Link>
         </div>
+        {page.trialSteps ? (
+          <div className="rounded-2xl border border-ink/10 bg-white/70 p-5" aria-label="What to expect from your free trial">
+            <p className="text-sm font-semibold text-ink">Try it with your own team and records</p>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate marker:font-semibold marker:text-ink">
+              {page.trialSteps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </div>
+        ) : null}
         </div>
         {page.showDemo ? <TalkToEugene /> : null}
       </section>

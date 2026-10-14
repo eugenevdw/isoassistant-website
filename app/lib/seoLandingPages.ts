@@ -18,9 +18,14 @@ export const seoLandingPages = {
     },
     eyebrow: "ISO 9001 software",
     showDemo: true,
-    h1: "Manage ISO 9001 without chasing spreadsheets",
+    h1: "ISO 9001 software for small teams",
     intro:
-      "Keep documents, NCRs, audits and team actions in one place. Give your quality team clear ownership, timely reminders and evidence ready for review.",
+      "Move beyond spreadsheets. Keep controlled documents, NCRs, internal audits, training and corrective actions in one workspace, with owners, due dates and reminders.",
+    trialSteps: [
+      "Start a 30-day free trial with 5 seats on the standard account.",
+      "Choose ISO 9001, invite a colleague and try a real document, NCR or audit workflow.",
+      "Review the software with your team before choosing a paid subscription."
+    ],
     screenshot: {
       src: "/images/product/current/iso-9001-quality-ncr.png",
       alt: "Quality NCR for CNC bore dimensions outside drawing tolerance, showing status, ownership and the reported defect",
