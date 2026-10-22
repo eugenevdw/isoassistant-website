@@ -21,6 +21,12 @@ export const seoLandingPages = {
     h1: "ISO 9001 software for small teams",
     intro:
       "Move beyond spreadsheets. Keep controlled documents, NCRs, internal audits, training and corrective actions in one workspace, with owners, due dates and reminders.",
+    deliveryNote: "Browser-based subscription software. No desktop download or installation. Try it for 30 days, then choose a paid subscription to continue.",
+    highlights: [
+      { title: "Control your documents", copy: "Maintain SOPs and work instructions with revision history, review and approval workflows." },
+      { title: "Follow corrective actions", copy: "Record NCRs, investigate root causes and track owners, due dates and effectiveness checks." },
+      { title: "Keep audit evidence together", copy: "Plan internal audits and keep findings, training evidence and review actions connected." }
+    ],
     trialSteps: [
       "Start a 30-day free trial with 5 seats on the standard account.",
       "Choose ISO 9001, invite a colleague and try a real document, NCR or audit workflow.",
@@ -59,6 +65,60 @@ export const seoLandingPages = {
     ],
     standardsNote:
       "ISO Assistant does not guarantee ISO 9001 certification. It helps organise the management-system records and actions your organisation needs to control as part of its own implementation."
+  },
+  "qms-software": {
+    slug: "qms-software",
+    linkLabel: "QMS software",
+    metadata: {
+      title: "QMS Software for Small Businesses | ISO Assistant",
+      description: "Browser-based quality management system software for small teams. Manage documents, NCRs, corrective actions, audits and training. Try it for 30 days."
+    },
+    eyebrow: "Quality management system software",
+    showDemo: true,
+    h1: "QMS software for everyday quality management",
+    intro: "Replace scattered spreadsheets with one quality management workspace. Control documents, record non-conformances, assign corrective actions and keep audits and training evidence connected.",
+    deliveryNote: "Browser-based subscription software. No desktop download or installation. Try it for 30 days, then choose a paid subscription to continue.",
+    trialSteps: [
+      "Start a 30-day free trial with 5 seats on the standard account.",
+      "Choose ISO 9001 and try a document, NCR or internal audit with your team.",
+      "Review the software and pricing before choosing a paid subscription."
+    ],
+    highlights: [
+      { title: "Document control", copy: "Keep SOPs and work instructions current with numbering, revisions, reviews and approvals." },
+      { title: "NCRs and corrective actions", copy: "Capture the issue, investigate root causes and track responsibilities, deadlines and effectiveness." },
+      { title: "Audits and competence", copy: "Keep internal audit findings, training records and management review actions ready for follow-up." }
+    ],
+    screenshot: {
+      src: "/images/product/current/dashboard-overview.png",
+      alt: "ISO Assistant QMS dashboard showing workload, overdue actions and quality management record summaries",
+      label: "QMS dashboard: see the records and follow-up that need your team's attention."
+    },
+    workflow: {
+      title: "Follow a non-conformance through to improvement",
+      description: "When inspection finds a defect, keep the investigation, corrective action and supporting records in the same workflow. This machining example connects the NCR to revised instructions and operator training.",
+      steps: [
+        "Record the non-conformance, affected batch and immediate containment.",
+        "Investigate the root cause using the 5 Whys and record the corrective action.",
+        "Reference the revised work instruction and related training evidence.",
+        "Record effectiveness checks before closing the NCR."
+      ],
+      screenshot: {
+        src: "/images/product/current/iso-9001-ncr-root-cause.png",
+        alt: "NCR investigation with 5 Whys, corrective actions and references to a revised work instruction and training record",
+        aspectRatio: "950 / 820",
+        label: "From a quality issue to controlled instructions, training and an effectiveness check."
+      }
+    },
+    primaryFocus: "Quality management software for small teams",
+    primaryCopy: "ISO Assistant helps maintain the daily records behind your QMS. Quality managers, business owners and colleagues can work from the same controlled documents, assigned actions and evidence instead of separate spreadsheets and email threads.",
+    recordsTitle: "Maintain the records behind your quality system",
+    records: [
+      "Controlled SOPs, work instructions and revision history",
+      "Non-conformances, root cause analysis and corrective actions",
+      "Internal audits, findings and management review actions",
+      "Training records, objectives, calibration and maintenance evidence"
+    ],
+    standardsNote: "ISO Assistant supports practical ISO 9001 quality-management workflows. It is software, not a certification service or a substitute for implementing your own quality management system. Certification depends on your organisation's controls, implementation and audit outcome."
   },
   "iso-13485-software": {
     slug: "iso-13485-software",
@@ -117,9 +177,15 @@ export const seoLandingPages = {
     },
     eyebrow: "ISO 14001 software",
     showDemo: true,
-    h1: "Turn ISO 14001 assessments into clear actions",
+    h1: "ISO 14001 environmental management software",
     intro:
       "Keep environmental aspects, impacts, controls and objectives in one place. Assign owners, track follow-up and keep the evidence behind your environmental management system connected.",
+    deliveryNote: "A browser-based subscription service, not downloadable desktop software. Start a 30-day trial, then choose a paid subscription to continue. No installation required.",
+    highlights: [
+      { title: "Aspects and impacts", copy: "Record activities, environmental impacts and baseline and residual significance assessments." },
+      { title: "Controls and objectives", copy: "Keep operational controls, responsible people, review dates and environmental objectives visible." },
+      { title: "Evidence and follow-up", copy: "Maintain procedures, training, incident follow-up and internal audit and review actions in one workspace." }
+    ],
     screenshot: {
       src: "/images/product/current/iso-14001-environmental-register.png",
       alt: "Environmental aspects and impacts register showing chemical handling and waste activities with baseline risk, residual risk and review dates",

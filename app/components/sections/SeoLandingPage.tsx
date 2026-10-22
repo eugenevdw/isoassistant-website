@@ -12,6 +12,8 @@ export interface SeoLandingPageContent {
   intro: string;
   showDemo?: boolean;
   trialSteps?: string[];
+  deliveryNote?: string;
+  highlights?: { title: string; copy: string }[];
   screenshot: {
     src: string;
     alt: string;
@@ -67,6 +69,7 @@ export function SeoLandingPage({ page }: SeoLandingPageProps) {
             {page.showDemo ? "Watch the demo" : "View pricing"}
           </Link>
         </div>
+        {page.deliveryNote ? <p className="max-w-3xl text-sm text-slate">{page.deliveryNote}</p> : null}
         {page.trialSteps ? (
           <div className="rounded-2xl border border-ink/10 bg-white/70 p-5" aria-label="What to expect from your free trial">
             <p className="text-sm font-semibold text-ink">Try it with your own team and records</p>
@@ -78,6 +81,17 @@ export function SeoLandingPage({ page }: SeoLandingPageProps) {
         </div>
         {page.showDemo ? <TalkToEugene /> : null}
       </section>
+
+      {page.highlights ? (
+        <section aria-label="Software workflows" className="grid gap-5 md:grid-cols-3">
+          {page.highlights.map((highlight) => (
+            <article key={highlight.title} className="card space-y-3">
+              <h2 className="text-xl font-semibold text-ink">{highlight.title}</h2>
+              <p className="text-sm text-slate">{highlight.copy}</p>
+            </article>
+          ))}
+        </section>
+      ) : null}
 
       {page.showDemo ? (
         <section id="product-demo" aria-labelledby="product-demo-title" className="scroll-mt-24 space-y-5">
