@@ -1,7 +1,15 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  ADS_MEASUREMENT_CONSENT_COOKIE,
+  disableAdsMeasurement,
+  enableAdsMeasurement,
+  isAdsMeasurementAvailable,
+  measureAdsPageView,
+} from "../../lib/ads-measurement";
 import {
   ANALYTICS_CONSENT_COOKIE,
   ANALYTICS_MEASUREMENT_ID,
@@ -12,10 +20,10 @@ import {
 
 type Consent = "accepted" | "declined" | null;
 
-function readConsent(): Consent {
+function readConsent(cookieName: string): Consent {
   const match = document.cookie
     .split("; ")
-    .find((entry) => entry.startsWith(`${ANALYTICS_CONSENT_COOKIE}=`));
+    .find((entry) => entry.startsWith(`${cookieName}=`));
   const value = match?.split("=").slice(1).join("=");
   return value === "accepted" || value === "declined" ? value : null;
 }
@@ -69,6 +77,7 @@ function enableAnalytics() {
     window.dataLayer?.push(arguments);
   };
   window.gtag("js", new Date());
+  window.gtag("consent", "update", { analytics_storage: "granted" });
   window.gtag("config", ANALYTICS_MEASUREMENT_ID, {
     linker: { domains: ["isoassistant.com", "app.isoassistant.com"] },
   });
@@ -87,19 +96,30 @@ function disableAnalytics() {
 }
 
 export function Analytics() {
+  const pathname = usePathname();
   const [consent, setConsent] = useState<Consent>(null);
+  const [adsConsent, setAdsConsent] = useState<Consent>(null);
+  const [adsMeasurementAvailable, setAdsMeasurementAvailable] = useState(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setConsent(readConsent());
+    setConsent(readConsent(ANALYTICS_CONSENT_COOKIE));
+    if (isAdsMeasurementAvailable()) {
+      const savedAdsConsent = readConsent(ADS_MEASUREMENT_CONSENT_COOKIE);
+      setAdsMeasurementAvailable(true);
+      setAdsConsent(savedAdsConsent);
+      if (savedAdsConsent === "accepted") enableAdsMeasurement();
+    }
     setReady(true);
-    const openPreferences = () => {
-      disableAnalytics();
-      setConsent(null);
-    };
+    const openPreferences = () => setPreferencesOpen(true);
     window.addEventListener("isoassistant:analytics-preferences", openPreferences);
     return () => window.removeEventListener("isoassistant:analytics-preferences", openPreferences);
   }, []);
+
+  useEffect(() => {
+    if (adsConsent === "accepted" && pathname) measureAdsPageView(pathname);
+  }, [adsConsent, pathname]);
 
   useEffect(() => {
     if (consent !== "accepted") return;
@@ -121,11 +141,23 @@ export function Analytics() {
     return () => document.removeEventListener("click", handleClick);
   }, [consent]);
 
-  function chooseConsent(value: Exclude<Consent, null>) {
+  function chooseConsent(value: Exclude<Consent, null>, adsValue: Exclude<Consent, null> = "declined") {
     writeCookie(ANALYTICS_CONSENT_COOKIE, value, 60 * 60 * 24 * 365);
     if (value === "declined") disableAnalytics();
     setConsent(value);
+    if (adsMeasurementAvailable) {
+      writeCookie(ADS_MEASUREMENT_CONSENT_COOKIE, adsValue, 60 * 60 * 24 * 365);
+      if (adsValue === "accepted") enableAdsMeasurement();
+      else disableAdsMeasurement();
+      setAdsConsent(adsValue);
+    }
+    setPreferencesOpen(false);
   }
+
+  const showPreferences = ready && (
+    preferencesOpen || consent === null ||
+    (adsMeasurementAvailable && consent === "accepted" && adsConsent === null)
+  );
 
   return (
     <>
@@ -138,19 +170,27 @@ export function Analytics() {
         />
       ) : null}
 
-      {ready && consent === null ? (
-        <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-2xl border border-ink/10 bg-white p-5 shadow-soft" aria-label="Analytics preferences">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {showPreferences ? (
+        <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-2xl border border-ink/10 bg-white p-5 shadow-soft" aria-label="Analytics and ad measurement preferences">
+          <div className="flex flex-col gap-4">
             <p className="text-sm text-slate">
-              We use analytics cookies to understand which pages help prospective and trial users. We never send form contents to analytics.
+              We use optional analytics cookies to understand how people use the site.
+              {adsMeasurementAvailable ? (
+                <> If you also allow ChatGPT Ads measurement, OpenAI receives page views and successful form submissions as events. OpenAI may use securely hashed contact details from forms to match those events to ads. <a href="https://app.isoassistant.com/privacy" className="underline underline-offset-4">Privacy Policy</a></>
+              ) : null}
             </p>
-            <div className="flex shrink-0 gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="button" className="rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" onClick={() => chooseConsent("declined")}>
-                Decline
+                {adsMeasurementAvailable ? "Decline both" : "Decline"}
               </button>
-              <button type="button" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" onClick={() => chooseConsent("accepted")}>
-                Accept analytics
+              <button type="button" className={adsMeasurementAvailable ? "rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" : "rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"} onClick={() => chooseConsent("accepted")}>
+                {adsMeasurementAvailable ? "Allow analytics only" : "Accept analytics"}
               </button>
+              {adsMeasurementAvailable ? (
+                <button type="button" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" onClick={() => chooseConsent("accepted", "accepted")}>
+                  Allow analytics and ad measurement
+                </button>
+              ) : null}
             </div>
           </div>
         </aside>
@@ -166,7 +206,7 @@ export function AnalyticsPreferencesButton({ className }: { className?: string }
       className={className}
       onClick={() => window.dispatchEvent(new Event("isoassistant:analytics-preferences"))}
     >
-      Analytics preferences
+      Cookie preferences
     </button>
   );
 }

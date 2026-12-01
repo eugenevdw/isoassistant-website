@@ -101,6 +101,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
+      leadCreated: true,
       message: isDemo ? "Thanks. Your demo request has been sent. We’ll get in touch to arrange a suitable time." : "Thanks. Your message has been sent."
     });
   } catch {

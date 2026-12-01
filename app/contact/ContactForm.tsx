@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { trackAnalyticsEvent } from "../lib/analytics";
+import { measureAdsLead } from "../lib/ads-measurement";
 
 const initialValues = {
   name: "",
@@ -32,7 +33,7 @@ export function ContactForm({ intent = "enquiry" }: { intent?: "enquiry" | "demo
         body: JSON.stringify({ ...values, intent })
       });
 
-      const result = (await response.json()) as { error?: string; message?: string };
+      const result = (await response.json()) as { error?: string; message?: string; leadCreated?: boolean };
 
       if (!response.ok) {
         setStatus("error");
@@ -44,6 +45,7 @@ export function ContactForm({ intent = "enquiry" }: { intent?: "enquiry" | "demo
       setFeedback(result.message ?? (isDemo ? "Thanks. We’ll get in touch to arrange your demo." : "Thanks. Your message has been sent."));
       setValues(initialValues);
       trackAnalyticsEvent("generate_lead", { lead_source: isDemo ? "demo_request_form" : "contact_form" });
+      if (result.leadCreated) measureAdsLead();
     } catch {
       setStatus("error");
       setFeedback("We could not send your message right now.");
