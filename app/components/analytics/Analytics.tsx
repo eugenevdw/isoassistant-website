@@ -176,7 +176,7 @@ export function Analytics() {
             <p className="text-sm text-slate">
               We use optional analytics cookies to understand how people use the site.
               {adsMeasurementAvailable ? (
-                <> If you also allow ChatGPT Ads measurement, OpenAI receives page views and successful form submissions as events. OpenAI may use securely hashed contact details from forms to match those events to ads. <a href="https://app.isoassistant.com/privacy" className="underline underline-offset-4">Privacy Policy</a></>
+                <> If you also allow ChatGPT Ads measurement, OpenAI receives page views, successful enquiry and demo forms, and completed trial signups as events. OpenAI may use securely hashed contact details from forms to match website events to ads. <a href="https://app.isoassistant.com/privacy" className="underline underline-offset-4">Privacy Policy</a></>
               ) : null}
             </p>
             <div className="flex flex-wrap gap-2">
