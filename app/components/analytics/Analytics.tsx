@@ -2,6 +2,11 @@
 
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import {
+  ADS_CONSENT_COOKIE, buildAdsMeasurementCookieUpdates, isAdsMeasurementAvailable,
+  type AdsConsent,
+} from "../../lib/ads-trial-attribution";
 import {
   ANALYTICS_CONSENT_COOKIE,
   ANALYTICS_MEASUREMENT_ID,
@@ -12,10 +17,10 @@ import {
 
 type Consent = "accepted" | "declined" | null;
 
-function readConsent(): Consent {
+function readConsent(cookieName = ANALYTICS_CONSENT_COOKIE): Consent {
   const match = document.cookie
     .split("; ")
-    .find((entry) => entry.startsWith(`${ANALYTICS_CONSENT_COOKIE}=`));
+    .find((entry) => entry.startsWith(`${cookieName}=`));
   const value = match?.split("=").slice(1).join("=");
   return value === "accepted" || value === "declined" ? value : null;
 }
@@ -89,17 +94,46 @@ function disableAnalytics() {
 export function Analytics() {
   const [consent, setConsent] = useState<Consent>(null);
   const [ready, setReady] = useState(false);
+  const [adsAvailable, setAdsAvailable] = useState(false);
+  const [adsConsent, setAdsConsent] = useState<AdsConsent | null>(null);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [allowAnalytics, setAllowAnalytics] = useState(false);
+  const [allowAds, setAllowAds] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    setConsent(readConsent());
-    setReady(true);
     const openPreferences = () => {
-      disableAnalytics();
-      setConsent(null);
+      setAllowAnalytics(readConsent() === "accepted");
+      setAllowAds(readConsent(ADS_CONSENT_COOKIE) === "accepted");
+      setPreferencesOpen(true);
     };
+    const syncPreferences = () => {
+      const choice = readConsent();
+      setConsent(choice);
+      setAllowAnalytics(choice === "accepted");
+      if (isAdsMeasurementAvailable(window.location.hostname)) {
+        const adsChoice = readConsent(ADS_CONSENT_COOKIE);
+        setAdsAvailable(true);
+        setAdsConsent(adsChoice);
+        setAllowAds(adsChoice === "accepted");
+      }
+    };
+    syncPreferences();
+    setReady(true);
+    if (new URLSearchParams(window.location.search).has("cookie-preferences")) openPreferences();
     window.addEventListener("isoassistant:analytics-preferences", openPreferences);
-    return () => window.removeEventListener("isoassistant:analytics-preferences", openPreferences);
+    window.addEventListener("focus", syncPreferences);
+    return () => {
+      window.removeEventListener("isoassistant:analytics-preferences", openPreferences);
+      window.removeEventListener("focus", syncPreferences);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!adsAvailable) return;
+    buildAdsMeasurementCookieUpdates(new URL(window.location.href), readConsent(ADS_CONSENT_COOKIE), false)
+      .forEach((cookie) => { document.cookie = cookie; });
+  }, [adsAvailable, adsConsent, pathname]);
 
   useEffect(() => {
     if (consent !== "accepted") return;
@@ -121,10 +155,18 @@ export function Analytics() {
     return () => document.removeEventListener("click", handleClick);
   }, [consent]);
 
-  function chooseConsent(value: Exclude<Consent, null>) {
+  function chooseConsent(value: Exclude<Consent, null>, adsChoice: AdsConsent) {
     writeCookie(ANALYTICS_CONSENT_COOKIE, value, 60 * 60 * 24 * 365);
     if (value === "declined") disableAnalytics();
     setConsent(value);
+    if (adsAvailable) {
+      buildAdsMeasurementCookieUpdates(new URL(window.location.href), adsChoice, true)
+        .forEach((cookie) => { document.cookie = cookie; });
+      setAdsConsent(adsChoice);
+    }
+    setAllowAnalytics(value === "accepted");
+    setAllowAds(adsChoice === "accepted");
+    setPreferencesOpen(false);
   }
 
   return (
@@ -138,18 +180,24 @@ export function Analytics() {
         />
       ) : null}
 
-      {ready && consent === null ? (
-        <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-2xl border border-ink/10 bg-white p-5 shadow-soft" aria-label="Analytics preferences">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate">
-              We use analytics cookies to understand which pages help prospective and trial users. We never send form contents to analytics.
-            </p>
-            <div className="flex shrink-0 gap-2">
-              <button type="button" className="rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" onClick={() => chooseConsent("declined")}>
-                Decline
+      {ready && (preferencesOpen || consent === null || (adsAvailable && adsConsent === null)) ? (
+        <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-2xl border border-ink/10 bg-white p-5 shadow-soft" aria-label="Cookie preferences">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-slate">Optional cookies. You can still start a trial if you decline.</p>
+            <label className="flex items-center gap-2 text-sm text-slate">
+              <input type="checkbox" checked={allowAnalytics} onChange={(event) => setAllowAnalytics(event.target.checked)} />
+              Google Analytics: help us understand how you use ISO Assistant.
+            </label>
+            {adsAvailable ? <label className="flex items-start gap-2 text-sm text-slate">
+              <input type="checkbox" checked={allowAds} onChange={(event) => setAllowAds(event.target.checked)} />
+              ChatGPT Ads measurement: let us connect a completed trial to an ad click. We don’t send your contact details.
+            </label> : null}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" onClick={() => chooseConsent("declined", "declined")}>
+                Decline optional cookies
               </button>
-              <button type="button" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" onClick={() => chooseConsent("accepted")}>
-                Accept analytics
+              <button type="button" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" onClick={() => chooseConsent(allowAnalytics ? "accepted" : "declined", allowAds ? "accepted" : "declined")}>
+                Save preferences
               </button>
             </div>
           </div>
@@ -166,7 +214,7 @@ export function AnalyticsPreferencesButton({ className }: { className?: string }
       className={className}
       onClick={() => window.dispatchEvent(new Event("isoassistant:analytics-preferences"))}
     >
-      Analytics preferences
+      Cookie preferences
     </button>
   );
 }

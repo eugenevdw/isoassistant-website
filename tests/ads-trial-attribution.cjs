@@ -1,0 +1,14 @@
+const assert = require("node:assert/strict");
+const { ADS_CLICK_COOKIE, ADS_CONSENT_COOKIE, buildAdsMeasurementCookieUpdates } = require(process.argv[2]);
+const landing = new URL("https://isoassistant.com/?oppref=Click%2BID%3D");
+assert.deepEqual(buildAdsMeasurementCookieUpdates(landing, null, false), []);
+assert.deepEqual(buildAdsMeasurementCookieUpdates(new URL("https://preview.vercel.app/?oppref=id"), "accepted", true), []);
+const accepted = buildAdsMeasurementCookieUpdates(landing, "accepted", true);
+assert.match(accepted[0], new RegExp(`^${ADS_CONSENT_COOKIE}=accepted;.*Domain=isoassistant.com.*Secure$`));
+assert.match(accepted[1], new RegExp(`^${ADS_CLICK_COOKIE}=Click%2BID%3D;.*Max-Age=2592000`));
+const declined = buildAdsMeasurementCookieUpdates(landing, "declined", true);
+assert.match(declined[0], new RegExp(`^${ADS_CONSENT_COOKIE}=declined;`));
+assert.match(declined[1], new RegExp(`^${ADS_CLICK_COOKIE}=;.*Max-Age=0`));
+assert.deepEqual(buildAdsMeasurementCookieUpdates(new URL("https://isoassistant.com/?oppref=bad%0Aid"), "accepted", false), []);
+assert.deepEqual(buildAdsMeasurementCookieUpdates(new URL("https://isoassistant.com/next"), "accepted", false), []);
+console.log("Ads consent, expiry, attribution, revocation, and preview checks passed.");
