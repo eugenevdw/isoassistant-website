@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ADS_MEASUREMENT_CONSENT_COOKIE,
+  captureAdsClickReference,
   disableAdsMeasurement,
   enableAdsMeasurement,
   isAdsMeasurementAvailable,
@@ -32,29 +33,27 @@ function writeCookie(name: string, value: string, maxAge: number) {
   document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Domain=.isoassistant.com; Max-Age=${maxAge}; SameSite=Lax; Secure`;
 }
 
-function captureAttribution() {
+function captureAttribution(allowAds: boolean) {
   const url = new URL(window.location.href);
   const attribution: Record<string, string> = {};
-  let hasCampaignAttribution = false;
 
   for (const field of ATTRIBUTION_FIELDS) {
     const value = url.searchParams.get(field)?.trim();
     if (value) {
       attribution[field] = value.slice(0, 300);
-      hasCampaignAttribution = true;
     }
   }
 
-  const gclid = url.searchParams.get("gclid")?.trim();
-  if (gclid) {
-    attribution.gclid = gclid.slice(0, 300);
-    hasCampaignAttribution = true;
+  const google = ["gclid", "gbraid", "wbraid"].some((key) => Boolean(url.searchParams.get(key)?.trim()));
+  const chatgpt = allowAds && isAdsMeasurementAvailable() && captureAdsClickReference();
+  if (google || chatgpt) {
+    attribution.click_source = google && chatgpt ? "conflict" : google ? "google" : "chatgpt";
   }
 
   const existingAttribution = document.cookie
     .split("; ")
     .some((entry) => entry.startsWith(`${ATTRIBUTION_COOKIE}=`));
-  if (existingAttribution && !hasCampaignAttribution) return;
+  if (existingAttribution && !attribution.click_source && !attribution.utm_source) return;
 
   attribution.landing_path = url.pathname.slice(0, 300);
 
@@ -66,7 +65,7 @@ function captureAttribution() {
     }
   }
 
-  writeCookie(ATTRIBUTION_COOKIE, JSON.stringify(attribution), 60 * 60 * 24 * 90);
+  writeCookie(ATTRIBUTION_COOKIE, JSON.stringify(attribution), 60 * 60 * 24 * (chatgpt ? 30 : 90));
 }
 
 function enableAnalytics() {
@@ -81,7 +80,6 @@ function enableAnalytics() {
   window.gtag("config", ANALYTICS_MEASUREMENT_ID, {
     linker: { domains: ["isoassistant.com", "app.isoassistant.com"] },
   });
-  captureAttribution();
 }
 
 function disableAnalytics() {
@@ -89,7 +87,7 @@ function disableAnalytics() {
   window.gtag?.("consent", "update", { analytics_storage: "denied" });
   for (const entry of document.cookie.split("; ")) {
     const name = entry.split("=")[0];
-    if (name === "_gid" || name.startsWith("_ga")) {
+    if (name === "_gid" || name.startsWith("_ga") || name === ATTRIBUTION_COOKIE) {
       document.cookie = `${name}=; Path=/; Domain=.isoassistant.com; Max-Age=0; SameSite=Lax; Secure`;
     }
   }
@@ -101,15 +99,17 @@ export function Analytics() {
   const [adsConsent, setAdsConsent] = useState<Consent>(null);
   const [adsMeasurementAvailable, setAdsMeasurementAvailable] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setConsent(readConsent(ANALYTICS_CONSENT_COOKIE));
+    const savedConsent = readConsent(ANALYTICS_CONSENT_COOKIE);
+    setConsent(savedConsent);
     if (isAdsMeasurementAvailable()) {
       const savedAdsConsent = readConsent(ADS_MEASUREMENT_CONSENT_COOKIE);
       setAdsMeasurementAvailable(true);
       setAdsConsent(savedAdsConsent);
-      if (savedAdsConsent === "accepted") enableAdsMeasurement();
+      if (savedConsent === "accepted" && savedAdsConsent === "accepted") enableAdsMeasurement();
     }
     setReady(true);
     const openPreferences = () => setPreferencesOpen(true);
@@ -118,12 +118,17 @@ export function Analytics() {
   }, []);
 
   useEffect(() => {
+    if (consent !== "accepted") return;
+    // Record the latest tagged landing even if a third-party script is slow or blocked.
+    captureAttribution(adsConsent === "accepted");
     if (adsConsent === "accepted" && pathname) measureAdsPageView(pathname);
-  }, [adsConsent, pathname]);
+  }, [consent, adsConsent, pathname]);
 
   useEffect(() => {
     if (consent !== "accepted") return;
 
+    // Queue events immediately so a fast signup click can precede the script download.
+    enableAnalytics();
     const handleClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest("a") : null;
       if (!target) return;
@@ -143,6 +148,7 @@ export function Analytics() {
 
   function chooseConsent(value: Exclude<Consent, null>, adsValue: Exclude<Consent, null> = "declined") {
     writeCookie(ANALYTICS_CONSENT_COOKIE, value, 60 * 60 * 24 * 365);
+    if (value === "accepted") captureAttribution(adsValue === "accepted");
     if (value === "declined") disableAnalytics();
     setConsent(value);
     if (adsMeasurementAvailable) {
@@ -152,6 +158,7 @@ export function Analytics() {
       setAdsConsent(adsValue);
     }
     setPreferencesOpen(false);
+    setDetailsOpen(false);
   }
 
   const showPreferences = ready && (
@@ -166,31 +173,33 @@ export function Analytics() {
           id="google-analytics"
           src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_MEASUREMENT_ID}`}
           strategy="afterInteractive"
-          onReady={enableAnalytics}
         />
       ) : null}
 
       {showPreferences ? (
-        <aside className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-2xl border border-ink/10 bg-white p-5 shadow-soft" aria-label="Analytics and ad measurement preferences">
-          <div className="flex flex-col gap-4">
-            <p className="text-sm text-slate">
-              We use optional analytics cookies to understand how people use the site.
-              {adsMeasurementAvailable ? (
-                <> If you also allow ChatGPT Ads measurement, OpenAI receives page views, successful enquiry and demo forms, and completed trial signups as events. OpenAI may use securely hashed contact details from forms to match website events to ads. <a href="https://app.isoassistant.com/privacy" className="underline underline-offset-4">Privacy Policy</a></>
-              ) : null}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" onClick={() => chooseConsent("declined")}>
-                {adsMeasurementAvailable ? "Decline both" : "Decline"}
-              </button>
-              <button type="button" className={adsMeasurementAvailable ? "rounded-full border border-ink/10 px-4 py-2 text-sm font-semibold text-ink" : "rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"} onClick={() => chooseConsent("accepted")}>
-                {adsMeasurementAvailable ? "Allow analytics only" : "Accept analytics"}
-              </button>
-              {adsMeasurementAvailable ? (
-                <button type="button" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white" onClick={() => chooseConsent("accepted", "accepted")}>
-                  Allow analytics and ad measurement
+        <aside className="sticky bottom-0 z-50 max-h-[45dvh] overflow-auto border-t border-ink/10 bg-white shadow-[0_-5px_25px_#1023420a]" aria-label="Analytics and ad measurement preferences">
+          <div className="mx-auto flex max-w-[1248px] flex-col gap-2 px-4 py-3 text-sm text-slate sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            <div>
+              <p>
+                Optional analytics cookies link visits to trials and subscriptions.{adsMeasurementAvailable && " ChatGPT Ads measurement shares conversion events with OpenAI."}{" "}
+                <button type="button" className="underline underline-offset-2" aria-expanded={detailsOpen} aria-controls="cookie-details" onClick={() => setDetailsOpen(!detailsOpen)}>
+                  {detailsOpen ? "Hide details" : "Details"}
                 </button>
-              ) : null}
+              </p>
+              <p id="cookie-details" hidden={!detailsOpen} className="mt-2">
+                Analytics links the source of a visit to your company’s trial and any later subscription.
+                {adsMeasurementAvailable && " If you allow ChatGPT Ads measurement, OpenAI receives page views, successful enquiry and demo forms, and completed trial signups as events. OpenAI may use securely hashed contact details from forms to match website events to ads."}{" "}
+                <a href="https://app.isoassistant.com/privacy" className="underline underline-offset-2">Privacy Policy</a>
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2 font-semibold text-ink [&_button]:min-h-10 [&_button]:rounded-lg [&_button]:border [&_button]:border-ink/20 [&_button]:px-3 [&_button]:py-2 max-[370px]:[&_button]:px-2">
+              <button type="button" onClick={() => chooseConsent("declined")}>Decline</button>
+              <button type="button" onClick={() => chooseConsent("accepted")}>
+                {adsMeasurementAvailable ? "Analytics only" : "Accept analytics"}
+              </button>
+              {adsMeasurementAvailable && (
+                <button type="button" onClick={() => chooseConsent("accepted", "accepted")}>Allow both</button>
+              )}
             </div>
           </div>
         </aside>

@@ -1,6 +1,22 @@
 import type { FAQItem } from "../components/sections/FAQSection";
 
+export const trialFaqs: FAQItem[] = [
+  {
+    question: "Do I need a credit card for the free trial?",
+    answer: "No credit card is required. Enter your name, company, country and email address, then set a password. You can try ISO Assistant with up to five users for 30 days."
+  },
+  {
+    question: "Can I request a demo without starting a trial?",
+    answer: "Yes. Send your name and email address and we’ll contact you to arrange a guided walkthrough. You can ask us to focus on your standards, documents or audit process."
+  },
+  {
+    question: "What happens after 30 days?",
+    answer: "Choose a monthly subscription to continue. Pricing depends on your billing country. Your first standard includes five users. Additional standards and extra users are priced separately."
+  }
+];
+
 export const homepageFaqs: FAQItem[] = [
+  ...trialFaqs,
   {
     question: "What is ISO Assistant?",
     answer:
@@ -19,7 +35,7 @@ export const homepageFaqs: FAQItem[] = [
   {
     question: "Which ISO standards can ISO Assistant support?",
     answer:
-      "ISO Assistant supports ISO 9001, ISO 14001, ISO 45001 and ISO 13485. It also supports an integrated management system that combines ISO 9001, ISO 14001 and ISO 45001. The exact requirements depend on your organisation and the standard."
+      "ISO Assistant supports ISO 9001, ISO 14001, ISO 45001, ISO 13485 and ISO 22000. It also supports an integrated management system that combines ISO 9001, ISO 14001 and ISO 45001. The exact requirements depend on your organisation and the standard."
   },
   {
     question: "Is ISO Assistant suitable for small businesses?",

@@ -27,16 +27,19 @@ export function isAdsMeasurementAvailable() {
   return ["isoassistant.com", "www.isoassistant.com"].includes(window.location.hostname);
 }
 
-function copyAdsClickReferenceToSignup() {
+export function captureAdsClickReference() {
   const reference = new URL(window.location.href).searchParams.get("oppref");
-  if (reference && /^[!-~]{1,1024}$/.test(reference)) {
+  if (!reference || !/^[!-~]{1,1024}$/.test(reference)) return false;
+  try {
     document.cookie = `${ADS_CLICK_REFERENCE_COOKIE}=${encodeURIComponent(reference)}; Path=/; Domain=.isoassistant.com; Max-Age=2592000; SameSite=Lax; Secure`;
+    return true;
+  } catch {
+    return false;
   }
 }
 
 export function enableAdsMeasurement() {
   if (measurementEnabled || !isAdsMeasurementAvailable()) return;
-  copyAdsClickReferenceToSignup();
 
   if (!window.oaiq) {
     const queue: IArguments[] = [];

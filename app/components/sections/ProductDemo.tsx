@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { siteConfig } from "../../lib/site";
+import { TrialLink } from "../TrialLink";
 import { RequestDemoLink } from "../RequestDemoLink";
 
-export function ProductDemo() {
+export function ProductDemo({ autoPlay = false, compact = false }: { autoPlay?: boolean; compact?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ended, setEnded] = useState(false);
 
@@ -35,7 +35,7 @@ export function ProductDemo() {
 
   return (
     <>
-      <div className={`relative aspect-video w-full min-w-0 max-w-full bg-ink ${ended ? "min-h-64 sm:min-h-48" : ""}`}>
+      <div className={`relative aspect-video w-full min-w-0 max-w-full bg-ink ${ended ? "min-h-[18rem] md:min-h-64" : ""}`}>
         <video
           ref={videoRef}
           aria-label="ISO Assistant product demo video"
@@ -44,7 +44,7 @@ export function ProductDemo() {
           tabIndex={ended ? -1 : 0}
           playsInline
           poster="/videos/iso-assistant-demo-20260905-poster.jpg"
-          preload="metadata"
+          autoPlay={autoPlay} preload="none"
           onEnded={finishDemo}
           onPlay={() => setEnded(false)}
           onSeeking={() => {
@@ -56,18 +56,12 @@ export function ProductDemo() {
         </video>
         {ended ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-ink px-4 text-center text-white sm:gap-4">
-            <p role="status" className="text-lg font-semibold sm:text-2xl">
+            <p role="status" className="text-lg font-semibold">
               Explore it yourself or let us walk you through it.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              <a
-                href={siteConfig.signupUrl}
-                data-cta-location="demo_end_card"
-                className="rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              >
-                Start your 30-day free trial
-              </a>
-              <RequestDemoLink location="demo_end_card" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/50 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" />
+              <TrialLink location="demo_end_card" />
+              <RequestDemoLink location="demo_end_card" />
             </div>
             <button
               type="button"
@@ -81,16 +75,12 @@ export function ProductDemo() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
         <p className="text-sm text-slate">1:49 demo · Captions included</p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href={siteConfig.signupUrl}
-            data-cta-location="demo_below_video"
-            className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-          >
-            Start your 30-day free trial
-          </a>
-          <RequestDemoLink location="demo_below_video" />
-        </div>
+        {!compact && !ended && (
+          <div className="flex flex-wrap gap-3">
+            <TrialLink location="demo_below_video" />
+            <RequestDemoLink location="demo_below_video" />
+          </div>
+        )}
       </div>
     </>
   );

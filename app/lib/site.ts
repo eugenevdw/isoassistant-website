@@ -1,5 +1,6 @@
 export const siteConfig = {
   appUrl: "https://app.isoassistant.com",
+  loginUrl: "https://app.isoassistant.com/login",
   signupUrl: "https://app.isoassistant.com/app/signup?next=%2Fapp",
   email: "info@isoassistant.com",
   phoneDisplay: "+27 83 226 6899",

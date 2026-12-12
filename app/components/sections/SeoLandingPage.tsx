@@ -1,10 +1,8 @@
-import { RequestDemoLink } from "../RequestDemoLink";
+import { ClosingSection, ConversionActions } from "./ConversionActions";
 import Link from "next/link";
 import { ProductScreenshot } from "../ProductScreenshot";
 import { Container } from "../layout/Container";
-import { siteConfig } from "../../lib/site";
 import { ProductDemo } from "./ProductDemo";
-import { TalkToEugene } from "./TalkToEugene";
 
 export interface SeoLandingPageContent {
   eyebrow: string;
@@ -40,46 +38,27 @@ const sharedModuleLinks = [
   { href: "/features", label: "document control and work instructions" },
   { href: "/features", label: "incidents and NCRs" },
   { href: "/features", label: "risks, training, calibration and maintenance" },
-  { href: "/request-demo", label: "request a guided demo" }
+  { href: "/pricing", label: "view pricing" }
 ];
 
 export function SeoLandingPage({ page }: SeoLandingPageProps) {
   return (
     <Container className="space-y-16">
-      <section className={page.showDemo ? "grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10" : ""}>
+      <section className={page.showDemo ? "grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12" : ""}>
         <div className="min-w-0 space-y-6">
-        <span className="tag">{page.eyebrow}</span>
-        <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-ink md:text-5xl">
-          {page.h1}
-        </h1>
-        <p className="max-w-3xl text-lg text-slate">{page.intro}</p>
-        <div className="flex flex-wrap gap-4">
-          <a
-            href={siteConfig.signupUrl}
-            data-cta-location="standard_hero"
-            className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
-          >
-            Start 30-day free trial
-          </a>
-          <RequestDemoLink location="standard_hero" />
-          <Link
-            href={page.showDemo ? "#product-demo" : "/pricing"}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
-          >
-            {page.showDemo ? "Watch the demo" : "View pricing"}
-          </Link>
+          <span className="tag">{page.eyebrow}</span>
+          <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-ink md:text-5xl">
+            {page.h1}
+          </h1>
+          <p className="max-w-3xl text-lg text-slate">{page.intro}</p>
+          <ConversionActions location="standard_hero" />
+          {page.deliveryNote ? <p className="max-w-3xl text-sm text-slate">{page.deliveryNote}</p> : null}
         </div>
-        {page.deliveryNote ? <p className="max-w-3xl text-sm text-slate">{page.deliveryNote}</p> : null}
-        {page.trialSteps ? (
-          <div className="rounded-2xl border border-ink/10 bg-white/70 p-5" aria-label="What to expect from your free trial">
-            <p className="text-sm font-semibold text-ink">Try it with your own team and records</p>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate marker:font-semibold marker:text-ink">
-              {page.trialSteps.map((step) => <li key={step}>{step}</li>)}
-            </ol>
+        {page.showDemo ? (
+          <div id="product-demo" className="min-w-0 scroll-mt-28 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft">
+            <ProductDemo compact />
           </div>
         ) : null}
-        </div>
-        {page.showDemo ? <TalkToEugene /> : null}
       </section>
 
       {page.highlights ? (
@@ -93,19 +72,13 @@ export function SeoLandingPage({ page }: SeoLandingPageProps) {
         </section>
       ) : null}
 
-      {page.showDemo ? (
-        <section id="product-demo" aria-labelledby="product-demo-title" className="scroll-mt-24 space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="tag">See it in action</span>
-              <h2 id="product-demo-title" className="text-2xl font-semibold text-ink">From everyday tasks to audit-ready evidence</h2>
-              <p className="max-w-2xl text-sm text-slate">Take a 1:49 tour of ISO Assistant: records, reminders, audits, management reviews and document approvals.</p>
-            </div>
-            <Link href="/pricing" className="text-sm font-semibold text-ink underline underline-offset-4">View pricing</Link>
-          </div>
-          <div className="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-soft">
-            <ProductDemo />
-          </div>
+      {page.trialSteps ? (
+        <section className="card space-y-3">
+          <h2 className="text-xl font-semibold">Try it with your own team and records</h2>
+          <ol className="list-decimal space-y-2 pl-5 text-slate marker:font-semibold marker:text-brand">
+            {page.trialSteps.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <Link href="/pricing" className="inline-flex font-semibold text-brand hover:underline">View pricing</Link>
         </section>
       ) : null}
 
@@ -196,14 +169,7 @@ export function SeoLandingPage({ page }: SeoLandingPageProps) {
         </div>
       </section>
 
-      <section className="card space-y-5 text-center" aria-labelledby="trial-heading">
-        <h2 id="trial-heading" className="text-3xl font-semibold text-ink">Explore it yourself or get a guided walkthrough</h2>
-        <p className="mx-auto max-w-2xl text-slate">Start your 30-day free trial, or request a demo to see the workflows that matter most to your business. No account needed for a demo.</p>
-        <div className="flex flex-wrap justify-center gap-4">
-          <a href={siteConfig.signupUrl} data-cta-location="standard_bottom" className="inline-block rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5">Start your 30-day free trial</a>
-          <RequestDemoLink location="standard_bottom" />
-        </div>
-      </section>
+      <ClosingSection location="standard_bottom" />
     </Container>
   );
 }

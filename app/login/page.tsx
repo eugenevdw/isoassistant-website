@@ -16,13 +16,13 @@ export default function LoginPage() {
         </p>
         <div className="flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:flex-wrap sm:items-center">
           <a
-            href={siteConfig.appUrl}
+            href={siteConfig.loginUrl}
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
             Go to app login
           </a>
           <a
-            href={siteConfig.signupUrl}
+            href={siteConfig.signupUrl} data-cta-location="login"
             className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
             New here? Start a 30-day free trial

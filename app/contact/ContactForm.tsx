@@ -1,138 +1,114 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "../lib/analytics";
 import { measureAdsLead } from "../lib/ads-measurement";
-
-const initialValues = {
-  name: "",
-  email: "",
-  company: "",
-  message: "",
-  website: ""
-};
+import { siteConfig } from "../lib/site";
+import { Icon } from "../components/Icons";
 
 export function ContactForm({ intent = "enquiry" }: { intent?: "enquiry" | "demo" }) {
   const isDemo = intent === "demo";
-  const [values, setValues] = useState(initialValues);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const started = useRef(false);
+  const leadSource = isDemo ? "demo_request_form" : "contact_form";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
+    if (status === "submitting") return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
     setStatus("submitting");
     setFeedback("");
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, intent })
       });
-
-      const result = (await response.json()) as { error?: string; message?: string; leadCreated?: boolean };
-
-      if (!response.ok) {
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
         setStatus("error");
-        setFeedback(result.error ?? "We could not send your message right now.");
+        setFeedback(result.error || "We couldn’t send your request. Please try again.");
         return;
       }
-
+      form.reset();
       setStatus("success");
-      setFeedback(result.message ?? (isDemo ? "Thanks. We’ll get in touch to arrange your demo." : "Thanks. Your message has been sent."));
-      setValues(initialValues);
-      trackAnalyticsEvent("generate_lead", { lead_source: isDemo ? "demo_request_form" : "contact_form" });
-      if (result.leadCreated) measureAdsLead();
+      setFeedback(result.message || "Thank you for getting in touch.");
+      if (result.leadCreated === true) {
+        trackAnalyticsEvent("generate_lead", { lead_source: leadSource });
+        measureAdsLead();
+      }
+      started.current = false;
     } catch {
       setStatus("error");
-      setFeedback("We could not send your message right now.");
+      setFeedback("We couldn’t send your request. Please try again.");
     }
   }
 
-  return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
-      <div className="grid gap-5 md:grid-cols-2">
-        <label className="space-y-2 text-sm text-slate">
-          <span className="font-semibold text-ink">Name</span>
-          <input
-            required
-            type="text"
-            autoComplete="name"
-            value={values.name}
-            onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))}
-            disabled={status === "submitting"}
-            className="w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-ink outline-none transition focus:border-ink/30"
-          />
-        </label>
-        <label className="space-y-2 text-sm text-slate">
-          <span className="font-semibold text-ink">Email</span>
-          <input
-            required
-            type="email"
-            autoComplete="email"
-            value={values.email}
-            onChange={(event) => setValues((current) => ({ ...current, email: event.target.value }))}
-            disabled={status === "submitting"}
-            className="w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-ink outline-none transition focus:border-ink/30"
-          />
-        </label>
+  if (isDemo && status === "success") {
+    return (
+      <div role="status" className="space-y-2 rounded-xl bg-emerald-50 p-5 text-emerald-900">
+        <Icon name="check" className="size-7" />
+        <h3 className="text-lg font-semibold">Demo requested</h3>
+        <p>Thank you. We’ll email you to arrange a time for your walkthrough.</p>
       </div>
+    );
+  }
 
-      <label className="block space-y-2 text-sm text-slate">
-        <span className="font-semibold text-ink">Company (optional)</span>
-        <input
-          type="text"
-          autoComplete="organization"
-          value={values.company}
-          onChange={(event) => setValues((current) => ({ ...current, company: event.target.value }))}
-          disabled={status === "submitting"}
-          className="w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-ink outline-none transition focus:border-ink/30"
-        />
+  const additionalFields = (
+    <>
+      <label className="block text-sm font-semibold">
+        Company (optional)
+        <input name="company" autoComplete="organization" className="form-field font-normal" />
       </label>
-
-      <input
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        value={values.website}
-        onChange={(event) => setValues((current) => ({ ...current, website: event.target.value }))}
-        className="hidden"
-        aria-hidden="true"
-      />
-
-      <label className="block space-y-2 text-sm text-slate">
-        <span className="font-semibold text-ink">{isDemo ? "What would you like to see? (optional)" : "Message"}</span>
+      <label className="block text-sm font-semibold">
+        {isDemo ? "What would you like to see? (optional)" : "Message"}
         <textarea
-          required={!isDemo}
-          rows={isDemo ? 4 : 6}
-          value={values.message}
-          onChange={(event) => setValues((current) => ({ ...current, message: event.target.value }))}
-          disabled={status === "submitting"}
-          className="w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-ink outline-none transition focus:border-ink/30"
-          placeholder={isDemo ? "Tell us about your industry, ISO standards or the workflows you’d like to explore." : "Tell us what you want help with, your industry, or which standard you are working toward."}
+          name="message" required={!isDemo} rows={isDemo ? 3 : 6}
+          className="form-field font-normal"
+          placeholder={isDemo ? "For example, tracking corrective actions for ISO 9001" : "Tell us what you want help with, your industry, or which standard you are working toward."}
         />
       </label>
+    </>
+  );
 
-      <div className="space-y-3">
-        <button
-          type="submit"
-          disabled={status === "submitting"}
-          className="inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {status === "submitting" ? "Sending..." : isDemo ? "Request a demo" : "Send message"}
+  return (
+    <form method="post" onSubmit={handleSubmit} className="space-y-4" onInput={() => {
+      if (started.current) return;
+      started.current = true;
+      trackAnalyticsEvent("lead_form_start", { lead_source: leadSource });
+    }}>
+      <fieldset disabled={status === "submitting"} className="space-y-4">
+        <div className={isDemo ? "space-y-4" : "grid gap-4 md:grid-cols-2"}>
+          <label className="block text-sm font-semibold">
+            Name
+            <input required name="name" autoComplete="name" className="form-field font-normal" />
+          </label>
+          <label className="block text-sm font-semibold">
+            Email
+            <input required name="email" type="email" autoComplete="email" className="form-field font-normal" />
+          </label>
+        </div>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+        {isDemo ? (
+          <details className="space-y-4">
+            <summary className="cursor-pointer py-1 text-sm font-semibold text-brand">Add company or topics (optional)</summary>
+            {additionalFields}
+          </details>
+        ) : additionalFields}
+        <button type="submit" className={isDemo ? "btn-primary w-full" : "btn-primary"}>
+          {status === "submitting" ? "Sending…" : isDemo ? "Request a demo" : "Send message"}
+          <Icon name="arrow" />
         </button>
-        {feedback ? (
-          <p
-            className={`text-sm ${status === "success" ? "text-emerald-700" : "text-rose-700"}`}
-            aria-live="polite"
-          >
-            {feedback}
-          </p>
-        ) : null}
-      </div>
+      </fieldset>
+      {status === "error" && (
+        <p role="alert" className="text-sm text-rose-800">{feedback}{" "}
+          <a href={`mailto:${siteConfig.email}`} className="underline">Email us directly</a>
+        </p>
+      )}
+      {status === "success" && <p role="status" className="text-sm text-emerald-700">{feedback}</p>}
     </form>
   );
 }

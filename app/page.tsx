@@ -1,13 +1,22 @@
-import { RequestDemoLink } from "./components/RequestDemoLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FAQSection } from "./components/sections/FAQSection";
 import { Container } from "./components/layout/Container";
 import { homepageFaqs } from "./lib/faqs";
-import { seoLandingPageLinks } from "./lib/seoLandingPages";
-import { siteConfig } from "./lib/site";
-import { ProductDemo } from "./components/sections/ProductDemo";
-import { TalkToEugene } from "./components/sections/TalkToEugene";
+import { ProductTour } from "./components/sections/ProductTour";
+import { ClosingSection, ConversionActions } from "./components/sections/ConversionActions";
+import { Icon } from "./components/Icons";
+import { ProductScreenshot } from "./components/ProductScreenshot";
+import { RequestDemoLink } from "./components/RequestDemoLink";
+
+const standards = [
+  ["9001", "shield", "Quality"],
+  ["14001", "leaf", "Environment"],
+  ["45001", "helmet", "Health & safety"],
+  ["13485", "health", "Medical devices"],
+  ["22000", "food", "Food safety"],
+  ["IMS", "layers", "Integrated"]
+] as const;
 
 export const dynamic = "force-static";
 
@@ -80,202 +89,89 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <Container className="space-y-20">
-        <section className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-6">
-            <span className="tag">Independent ISO management software for SMEs</span>
-            <h1 className="text-4xl font-semibold tracking-tight text-ink md:text-5xl">
-              ISO software that helps small businesses stay audit-ready
-            </h1>
-            <p className="text-lg text-slate">
-              Manage incidents, NCRs, risks, documents, training, calibration, maintenance and audit
-              evidence in one simple ISO management system.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <a
-                href={siteConfig.signupUrl}
-                className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
-              >
-                Start 30-day free trial
-              </a>
-              <RequestDemoLink location="home_hero" />
-              <Link
-                href="#modules"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
-              >
-                See modules
-              </Link>
-            </div>
-            <p className="text-sm text-slate">
-              Explore on your own with a free trial, or let us walk you through it.
-              No account needed for a demo.
-            </p>
-            <TalkToEugene />
-          </div>
-
-          <div
-            id="product-demo"
-            className="min-w-0 overflow-hidden rounded-3xl border border-white/70 bg-white/85 shadow-soft backdrop-blur"
-          >
-            <div className="border-b border-ink/10 px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate">
-                Product demo
+      <div className="-mt-12 bg-white">
+        <section className="hero relative">
+          <div className="relative mx-auto grid max-w-[1248px] items-center gap-10 px-5 py-8 sm:px-6 sm:py-14 lg:grid-cols-[0.98fr_1.02fr] lg:gap-8 lg:py-16 xl:py-[4.5rem]">
+            <div className="mx-auto max-w-xl lg:mx-0">
+              <p className="tag mb-5"><span className="h-0.5 w-6 bg-brand" />ISO software for small teams</p>
+              <h1 className="text-[min(9.45vw,3.75rem)] font-bold leading-[1.1] tracking-[-0.045em] lg:text-[min(4.9vw,4rem)]">
+                <span className="block">Stay audit-ready</span> without the <span className="block text-brand">spreadsheets.</span>
+              </h1>
+              <p className="mb-7 mt-5 max-w-[31rem] text-lg leading-relaxed text-slate sm:text-xl">
+                Manage ISO documents, corrective actions and audit evidence in one place. See who owns each task and what’s overdue.
               </p>
-              <h2 className="mt-2 text-2xl font-semibold text-ink">
-                See ISO Assistant in action
-              </h2>
+              <ConversionActions location="home_hero" />
             </div>
-            <ProductDemo />
-            <div className="space-y-4 p-5">
-              <p className="text-sm text-slate">
-                See how records, tasks, email reminders, document approvals, internal audits and
-                management review connect in one practical workflow.
-              </p>
-              <div className="grid gap-3 text-sm font-semibold text-ink">
-                {[
-                  "Supports ISO 9001, ISO 14001, ISO 45001, ISO 13485 and IMS workflows",
-                  "Built for small and mid-sized businesses",
-                  "30-day free trial with 5 seats on the standard account"
-                ].map((item) => (
-                  <div key={item} className="flex gap-3">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-lime" />
-                    <p>{item}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ProductTour />
           </div>
         </section>
-
-        <section className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div className="space-y-4">
-            <span className="tag">Built for spreadsheet reality</span>
-            <h2 className="text-3xl font-semibold text-ink">
-              Built for the ISO work that usually lives in spreadsheets
-            </h2>
-            <p className="text-base text-slate">
-              Most small businesses do not fail because they lack another policy. They struggle
-              because incidents, actions, training records and reminders end up spread across
-              spreadsheets, email and forgotten folders. ISO Assistant brings those daily records
-              into one place.
-            </p>
-            <p className="text-base text-slate">
-              Use it as ISO management software for small businesses that need a cleaner way to
-              maintain documents, NCRs, risks, objectives, training, calibration, maintenance and
-              audit evidence after the system has been implemented.
-            </p>
-          </div>
-          <div className="card space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate">
-              Practical workflows
-            </p>
-            {[
-              "Assign actions from incidents, NCRs, audits and reviews.",
-              "Keep controlled documents current with approval and revision workflows.",
-              "Use dashboards and overdue views to see what needs follow-up."
-            ].map((item, index) => (
-              <div key={item} className="flex gap-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
-                  {index + 1}
+        <section id="standards" aria-label="Supported standards" className="border-y border-ink/10">
+          <div className="mx-auto grid max-w-[1248px] grid-cols-2 gap-y-6 px-5 py-7 sm:grid-cols-3 lg:grid-cols-6 lg:py-8">
+            {standards.map(([code, icon, label]) => (
+              <Link key={code} href={code === "IMS" ? "/ims-software" : `/iso-${code}-software`}
+                className="group flex items-center justify-center gap-2.5 lg:border-l lg:border-ink/10 lg:first:border-0">
+                <Icon name={icon} className="size-6 shrink-0 text-brand sm:size-8" />
+                <div className="w-[6.8rem]">
+                  <h2 className="text-sm font-semibold tracking-tight group-hover:text-brand sm:text-base">{code === "IMS" ? code : `ISO ${code}`}</h2>
+                  <p className="text-sm text-slate">{label}</p>
                 </div>
-                <p className="text-sm text-slate">{item}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
-
-        <section id="modules" className="space-y-8">
-          <div className="max-w-3xl space-y-3">
-            <span className="tag">Modules</span>
-            <h2 className="text-3xl font-semibold text-ink">
-              Manage the records auditors actually ask for
-            </h2>
-            <p className="text-base text-slate">
-              ISO Assistant focuses on the practical records that show your management system is
-              alive: incidents, non-conformances, controlled documents, training, objectives,
-              calibration, maintenance, risks and audit evidence.
-            </p>
+      </div>
+      <Container className="space-y-16 pt-16 lg:space-y-24 lg:pt-24">
+        <section className="grid items-center gap-10 lg:grid-cols-[1fr_1.04fr]">
+          <div className="space-y-5">
+            <p className="tag">Inside ISO Assistant</p>
+            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Follow a finding from your last audit to closure</h2>
+            <ol className="space-y-4 pb-2">
+              {[
+                ["Record the finding", "Capture what went wrong and investigate the root cause."],
+                ["Assign a corrective action", "Give a teammate a due date and let email reminders handle the follow-up."],
+                ["Keep the evidence", "Link the updated procedure and training record, then check that the fix worked."]
+              ].map(([title, copy], index) => (
+                <li key={title} className="flex items-start gap-4">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-100 font-semibold text-brand">{index + 1}</span>
+                  <div>
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="mt-1 text-slate">{copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <RequestDemoLink location="home_workflow" />
+            <p className="text-sm text-slate">We’ll show you how it works. No account required.</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <figure className="min-w-0 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-soft">
+            <ProductScreenshot
+              src="/images/product/current/iso-9001-ncr-root-cause.png"
+              alt="5 Whys analysis and corrective actions linked to a work instruction and training record"
+              aspectRatio="950 / 820"
+              sizes="(min-width: 1024px) 550px, calc(100vw - 48px)"
+            />
+            <figcaption className="border-t border-ink/10 p-4 text-sm text-slate">Example ISO 9001 non-conformance report · Select image to enlarge</figcaption>
+          </figure>
+        </section>
+        <section id="modules" className="space-y-8">
+          <div className="space-y-3">
+            <span className="tag">Modules</span>
+            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Keep the records auditors ask for</h2>
+          </div>
+          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
             {recordCards.map((card) => (
-              <div key={card.title} className="card">
-                <h3 className="text-lg font-semibold text-ink">{card.title}</h3>
-                <p className="mt-3 text-sm text-slate">{card.description}</p>
+              <div key={card.title} className="border-t border-ink/15 pt-5">
+                <h3 className="font-semibold text-ink">{card.title}</h3>
+                <p className="mt-2 text-slate">{card.description}</p>
               </div>
             ))}
           </div>
-          <Link href="/features" className="inline-flex text-sm font-semibold text-ink">
-            See the full feature set
+          <Link href="/features" className="inline-flex items-center gap-2 font-semibold text-brand hover:underline">
+            Explore all features <Icon name="arrow" />
           </Link>
         </section>
-
-        <section id="standards" className="card grid gap-8 md:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate">
-              Standards fit
-            </p>
-            <h2 className="text-3xl font-semibold text-ink">
-              Useful for ISO 9001, ISO 14001, ISO 45001, ISO 13485 and IMS
-            </h2>
-            <p className="text-sm text-slate">
-              ISO Assistant is designed around practical management-system activities that are
-              common to many ISO standards: document control, corrective actions, risks, training,
-              objectives, operational records and audit evidence. The exact requirements depend on
-              the standard, your organisation and how your system is implemented.
-            </p>
-            <p className="text-sm text-slate">
-              The tool supports ISO 9001, ISO 14001, ISO 45001 and ISO 13485. It also supports
-              running an integrated management system that combines ISO 9001, ISO 14001 and ISO
-              45001.
-            </p>
-            <p className="text-sm text-slate">
-              It supports audit readiness by helping you organise ISO records and evidence, but no
-              software can guarantee certification.
-            </p>
-            <p className="text-xs text-slate">
-              ISO Assistant is an independent software tool and is not affiliated with or endorsed
-              by the International Organization for Standardization.
-            </p>
-          </div>
-          <div className="space-y-4 rounded-2xl border border-dashed border-ink/20 p-5 text-sm text-slate">
-            <p className="font-semibold text-ink">Explore ISO software pages</p>
-            <div className="space-y-2">
-              {seoLandingPageLinks.map((link) => (
-                <Link key={link.href} href={link.href} className="block transition hover:text-ink">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <FAQSection faqs={homepageFaqs} />
-
-        <section className="card flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-3xl font-semibold text-ink">
-              Ready to move ISO records out of spreadsheets?
-            </h2>
-            <p className="mt-2 text-sm text-slate">
-              Explore the daily ISO work with a 30-day trial, or request a guided demo for your business.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href={siteConfig.signupUrl}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
-            >
-              Start 30-day free trial
-            </a>
-            <RequestDemoLink location="home_bottom" />
-            <Link
-              href="/pricing"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
-            >
-              View pricing
-            </Link>
-          </div>
-        </section>
+        <ClosingSection location="home_bottom" />
       </Container>
     </>
   );

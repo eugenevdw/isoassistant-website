@@ -1,4 +1,4 @@
-import { RequestDemoLink } from "../components/RequestDemoLink";
+import { ConversionActions } from "../components/sections/ConversionActions";
 import Link from "next/link";
 import { ContactForm } from "./ContactForm";
 import { Container } from "../components/layout/Container";
@@ -6,24 +6,18 @@ import { siteConfig } from "../lib/site";
 
 export const dynamic = "force-static";
 
-const bullets = [
-  "Go to the signup page",
-  "Create your account with your email address",
-  "Start exploring the platform during your 30-day trial"
-];
-
 export default function ContactPage() {
   return (
     <Container className="space-y-16">
       <section className="space-y-5">
         <span className="tag">Contact</span>
         <h1 className="text-4xl font-semibold tracking-tight text-ink md:text-5xl">
-          Request a demo, start a trial or ask a question.
+          Talk to us about ISO Assistant
         </h1>
         <p className="max-w-2xl text-lg text-slate">
-          Request a guided walkthrough, start the 30-day free trial online, or ask about
-          pricing, standards support, or whether ISO Assistant is the right fit for your business.
+          Request a guided walkthrough, try it with your team or send us a question below.
         </p>
+        <ConversionActions location="contact" />
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -35,33 +29,6 @@ export default function ContactPage() {
           <ContactForm />
         </div>
         <div className="space-y-6">
-          <div className="card space-y-4">
-            <h2 className="text-2xl font-semibold text-ink">Prefer a guided walkthrough?</h2>
-            <p className="text-sm text-slate">See the workflows that matter to your business with us. No account or trial signup required.</p>
-            <RequestDemoLink location="contact" />
-          </div>
-          <div className="card space-y-4">
-            <h2 className="text-2xl font-semibold text-ink">Start online</h2>
-            <p className="text-sm text-slate">
-              If you are ready to try the platform, you can start the 30-day free trial directly
-              online.
-            </p>
-            <a
-              className="inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
-              href={siteConfig.signupUrl}
-            >
-              Start 30-day free trial
-            </a>
-            <div className="rounded-2xl border border-dashed border-ink/20 p-4 text-sm text-slate">
-              <p className="font-semibold text-ink">How the trial starts</p>
-              <ul className="mt-3 space-y-2">
-                {bullets.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
           <div className="card space-y-4">
             <h3 className="text-lg font-semibold text-ink">Contact details</h3>
             <p className="text-sm text-slate">
@@ -81,6 +48,7 @@ export default function ContactPage() {
                 </a>
               </p>
             </div>
+            <a className="block font-semibold text-brand hover:underline" href={siteConfig.whatsappUrl}>Chat on WhatsApp</a>
             <Link
               href="/pricing"
               className="inline-flex items-center text-sm font-semibold text-ink"

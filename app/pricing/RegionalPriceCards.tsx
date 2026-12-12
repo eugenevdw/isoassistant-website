@@ -1,6 +1,6 @@
 "use client";
 
-import { RequestDemoLink } from "../components/RequestDemoLink";
+import { TrialLink } from "../components/TrialLink";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "../lib/site";
 
@@ -76,26 +76,31 @@ export function RegionalPriceCards({ initialCountry, countries }: { initialCount
       {country && country !== "ZA" && <p className="text-sm text-slate">Dodo Payments calculates applicable tax from the selected billing location. Tax is added to our base subscription price. Prices below include that tax, before any validated business tax relief. Your final invoice uses the billing details you confirm at checkout.</p>}
       <div aria-live="polite">{loading ? "Checking tax-inclusive prices…" : error ? <p role="alert">{error}</p> : null}</div>
     </form>
-    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-      <div className="card flex flex-col gap-4"><h2>30-day free trial</h2><p className="text-3xl font-semibold">Free</p>
-        <p>Start your trial with only your email address.</p><ul className="space-y-2 text-sm text-slate"><li>30 days to explore the platform</li><li>Simple sign-up path</li><li>Focused on getting SMEs started quickly</li></ul><Signup /></div>
-      {names.map((name, index) => <div key={name} className="card flex flex-col gap-4">
-        <h2>{name}</h2>
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="card flex flex-col gap-4 border-brand p-5">
+        <h2 className="font-semibold text-brand">30-day free trial</h2>
+        <p className="text-3xl font-semibold">Free</p>
+        <p>Try ISO Assistant with one open issue from your last audit.</p>
+        <ul className="list-disc space-y-2 pl-5 text-sm text-slate">
+          <li>Create your company workspace and select your standards</li>
+          <li>Record a finding and assign a corrective action</li>
+          <li>Keep the evidence with the record for your next audit</li>
+        </ul>
+        <div className="mt-auto grid gap-2 text-center">
+          <TrialLink location="pricing_card" compact />
+          <p className="text-sm text-slate">No credit card required</p>
+        </div>
+      </div>
+      {names.map((name, index) => <div key={name} className="card flex flex-col gap-4 p-5">
+        <h2 className="font-semibold">{name}</h2>
         {quote ? <>
-          <p className="text-3xl font-semibold text-ink">{format(quote.tiers[index].totalCents, quote.currency)}<span className="text-base">/mo</span></p>
+          <p className="text-2xl font-semibold text-ink">{format(quote.tiers[index].totalCents, quote.currency)}<span className="text-base">/mo</span></p>
           {quote.currency !== "ZAR" && <><p className="font-medium">Including applicable tax</p>
             <p className="text-sm text-slate">Base {format(quote.tiers[index].baseCents, quote.currency)} + tax {format(quote.tiers[index].taxCents, quote.currency)} per month.</p></>}
         </> : <p>{loading ? "Checking price…" : "Select your billing location above for pricing."}</p>}
         <p className="text-sm text-slate">{descriptions[index]}</p>
-        <ul className="space-y-2 text-sm text-slate">{features[index].map(feature => <li key={feature}>{feature}</li>)}</ul><Signup />
+        <ul className="space-y-2 text-sm text-slate">{features[index].map(feature => <li key={feature}>{feature}</li>)}</ul>
       </div>)}
     </div>
   </section>;
-}
-
-function Signup() {
-  return <div className="mt-auto flex flex-col gap-3">
-    <a href={siteConfig.signupUrl} className="inline-flex justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">Start 30-day free trial</a>
-    <RequestDemoLink location="pricing_card" />
-  </div>;
 }

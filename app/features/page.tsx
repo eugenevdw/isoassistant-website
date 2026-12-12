@@ -1,8 +1,7 @@
-import { RequestDemoLink } from "../components/RequestDemoLink";
+import { ClosingSection, ConversionActions } from "../components/sections/ConversionActions";
 import Link from "next/link";
 import { Container } from "../components/layout/Container";
 import { ProductScreenshot } from "../components/ProductScreenshot";
-import { siteConfig } from "../lib/site";
 
 export const dynamic = "force-static";
 
@@ -161,21 +160,7 @@ export default function FeaturesPage() {
           ISO Assistant helps SMEs manage the day-to-day work behind documents, records, actions,
           audits, risks, reviews, training, and related operational workflows.
         </p>
-        <div className="flex flex-wrap gap-4">
-          <a
-            href={siteConfig.signupUrl}
-            className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
-          >
-            Start 30-day free trial
-          </a>
-          <RequestDemoLink location="features_hero" />
-          <Link
-            href="/pricing"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
-          >
-            View pricing
-          </Link>
-        </div>
+        <ConversionActions location="features_hero" />
       </section>
 
       <section className="grid gap-6 md:grid-cols-2">
@@ -254,6 +239,7 @@ export default function FeaturesPage() {
           ))}
         </ul>
       </section>
+      <ClosingSection location="features_bottom" />
     </Container>
   );
 }

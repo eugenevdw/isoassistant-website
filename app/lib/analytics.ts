@@ -19,5 +19,10 @@ declare global {
 
 export function trackAnalyticsEvent(name: string, parameters: Record<string, string | number | boolean> = {}) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", name, parameters);
+  if (!document.cookie.split("; ").includes(`${ANALYTICS_CONSENT_COOKIE}=accepted`)) return;
+  try {
+    window.gtag("event", name, parameters);
+  } catch {
+    // Analytics must never change the outcome of a request.
+  }
 }

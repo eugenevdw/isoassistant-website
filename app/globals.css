@@ -10,33 +10,54 @@ body {
   @apply bg-mist text-ink font-body;
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1, h2, h3, h4 {
   @apply font-display;
+  text-wrap: balance;
 }
 
 section {
   @apply scroll-mt-24;
 }
 
-.gradient-shell {
-  background: radial-gradient(circle at top left, rgba(79, 124, 255, 0.18), transparent 55%),
-    radial-gradient(circle at 30% 20%, rgba(255, 122, 24, 0.22), transparent 45%),
-    linear-gradient(180deg, #f9fafe 0%, #eef1f8 100%);
+:focus-visible {
+  @apply outline outline-2 outline-offset-4 outline-blue-600;
 }
 
-.grid-border {
-  background-image: linear-gradient(rgba(13, 19, 33, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(13, 19, 33, 0.08) 1px, transparent 1px);
-  background-size: 44px 44px;
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink/10 bg-white p-6 shadow-soft;
+  }
+  .tag {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand;
+  }
+  .btn-primary, .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[10px] px-5 py-3 text-base font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-blue-800 disabled:cursor-wait disabled:opacity-70;
+    box-shadow: 0 4px 10px #1957df26;
+  }
+  .btn-secondary {
+    @apply border border-[#b9c9df] bg-white text-ink hover:border-brand hover:text-brand;
+  }
+  .btn-small {
+    @apply min-h-10 gap-1.5 rounded-lg px-4 py-2 text-[15px];
+  }
+  .form-field {
+    @apply mt-1.5 block w-full rounded-lg border border-[#bac9dc] bg-white px-3.5 py-3 text-base text-ink outline-none focus:border-brand focus:ring-2 focus:ring-blue-100;
+  }
 }
 
-.card {
-  @apply rounded-3xl border border-white/70 bg-white/80 p-6 shadow-soft backdrop-blur;
+.hero {
+  background: radial-gradient(ellipse 54% 100% at 84% 60%, #cce1ff 0%, transparent 84%),
+    linear-gradient(110deg, #f8fbff, #eaf3ff);
 }
-
-.tag {
-  @apply inline-flex items-center gap-2 rounded-full bg-white px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate;
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#6d9ade66 0.9px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(to right, transparent 40%, black);
+  pointer-events: none;
 }

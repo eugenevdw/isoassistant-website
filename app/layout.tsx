@@ -32,8 +32,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="gradient-shell min-h-screen">
-        <div className="grid-border min-h-screen">
+      <body className="min-h-screen">
+        <div className="min-h-screen">
           <Header />
           <main className="pb-20 pt-12">{children}</main>
           <Footer />

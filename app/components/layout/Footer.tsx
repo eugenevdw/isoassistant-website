@@ -47,7 +47,7 @@ export function Footer() {
         </div>
         <div className="space-y-3 text-sm text-slate">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink">Contact</p>
-          <a href={siteConfig.signupUrl} className="block transition hover:text-ink">
+          <a href={siteConfig.signupUrl} data-cta-location="footer" className="block transition hover:text-ink">
             Start free trial
           </a>
           <RequestDemoLink location="footer" className="block transition hover:text-ink" />
@@ -59,6 +59,9 @@ export function Footer() {
           </a>
           <a className="block transition hover:text-ink" href={siteConfig.phoneHref}>
             {siteConfig.phoneDisplay}
+          </a>
+          <a className="block transition hover:text-ink" href={siteConfig.whatsappUrl}>
+            Chat on WhatsApp
           </a>
           <a className="block transition hover:text-ink" href="https://app.isoassistant.com/privacy">
             Privacy Policy
