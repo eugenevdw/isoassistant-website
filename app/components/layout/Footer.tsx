@@ -63,6 +63,9 @@ export function Footer() {
           <a className="block transition hover:text-ink" href={siteConfig.whatsappUrl}>
             Chat on WhatsApp
           </a>
+          <Link href="/website-privacy" className="block transition hover:text-ink">
+            Website privacy and cookies
+          </Link>
           <a className="block transition hover:text-ink" href="https://app.isoassistant.com/privacy">
             Privacy Policy
           </a>

@@ -229,7 +229,7 @@ export function Analytics() {
               </p>
               <p>With ChatGPT Ads measurement enabled, OpenAI receives page views, successful enquiry and demo forms, and completed trial signups as events. OpenAI may use securely hashed contact details from forms to match website events to ads.</p>
               <p>We remember your choices for up to a year. Change them or withdraw consent at any time using Cookie preferences in the footer.{" "}
-                <a href="https://app.isoassistant.com/privacy" className="underline">Privacy Policy</a>
+                <a href="/website-privacy" className="underline">Website privacy and cookies</a>
               </p>
             </div>
             <div className="flex flex-wrap gap-2 font-semibold text-ink [&_button]:min-h-10 [&_button]:rounded-lg [&_button]:border [&_button]:border-ink/20 [&_button]:px-3 [&_button]:py-2">
