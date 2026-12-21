@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ADS_MEASUREMENT_CONSENT_COOKIE,
   captureAdsClickReference,
+  clearAdsClickReference,
   disableAdsMeasurement,
   enableAdsMeasurement,
   isAdsMeasurementAvailable,
@@ -49,6 +50,7 @@ function captureAttribution(allowAds: boolean) {
 
   const google = ["gclid", "gbraid", "wbraid"].some((key) => Boolean(url.searchParams.get(key)?.trim()));
   const chatgpt = allowAds && isAdsMeasurementAvailable() && captureAdsClickReference();
+  if (allowAds && !chatgpt && (google || attribution.utm_source)) clearAdsClickReference();
   if (google || chatgpt) {
     attribution.click_source = google && chatgpt ? "conflict" : google ? "google" : "chatgpt";
   }
@@ -110,6 +112,10 @@ export function Analytics() {
         saved.google = "declined";
         writeCookie(GOOGLE_ADS_CONSENT_COOKIE, "declined", 31536000);
       }
+      if (saved.analytics !== "accepted" && saved.chatgpt === "accepted") {
+        saved.chatgpt = "declined";
+        writeCookie(ADS_MEASUREMENT_CONSENT_COOKIE, "declined", 31536000);
+      }
       applyChoices(saved);
       setChoices(saved);
       setGoogle(saved.google === "accepted" && saved.analytics === "accepted");
@@ -122,12 +128,21 @@ export function Analytics() {
     sync();
     window.addEventListener("isoassistant:analytics-preferences", openPreferences);
     window.addEventListener("pageshow", sync);
+    const store = (window as Window & { cookieStore?: EventTarget }).cookieStore;
+    const refreshConsent = (event: Event) => {
+      const { changed = [], deleted = [] } = event as Event & { changed?: { name: string }[]; deleted?: { name: string }[] };
+      if ([...changed, ...deleted].some(({ name }) =>
+        [ANALYTICS_CONSENT_COOKIE, GOOGLE_ADS_CONSENT_COOKIE, ADS_MEASUREMENT_CONSENT_COOKIE].includes(name)
+      )) sync();
+    };
+    store?.addEventListener("change", refreshConsent);
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("iso-cookie-choices") : null;
     if (channel) channel.onmessage = sync;
     window.addEventListener("focus", sync);
     return () => {
       window.removeEventListener("isoassistant:analytics-preferences", openPreferences);
       window.removeEventListener("pageshow", sync);
+      store?.removeEventListener("change", refreshConsent);
       channel?.close();
       window.removeEventListener("focus", sync);
     };
@@ -136,10 +151,13 @@ export function Analytics() {
   const consent = choices?.analytics;
   const adsConsent = choices?.chatgpt;
   useEffect(() => {
-    if (consent !== "accepted") return;
+    if (consent !== "accepted" || savedChoices().analytics !== "accepted") return;
     // Record the latest tagged landing even if a third-party script is slow or blocked.
     captureAttribution(adsConsent === "accepted");
-    if (adsConsent === "accepted" && pathname) measureAdsPageView(pathname);
+    if (adsConsent === "accepted" && pathname) {
+      enableAdsMeasurement();
+      measureAdsPageView(pathname);
+    }
   }, [consent, adsConsent, pathname]);
 
   useEffect(() => {
@@ -177,7 +195,12 @@ export function Analytics() {
     const saved = savedChoices();
     if (saved.analytics !== "accepted" || saved.google !== "accepted") next.google = "declined";
     if (saved.analytics !== "accepted" || saved.chatgpt !== "accepted") next.chatgpt = "declined";
+    // Store the consented landing before a fast cross-domain signup navigation.
+    if (next.analytics === "accepted" && saved.analytics === "accepted") {
+      captureAttribution(next.chatgpt === "accepted");
+    }
     applyChoices(next);
+    if (next.chatgpt === "accepted" && pathname) measureAdsPageView(pathname);
     setChoices(next);
     if (typeof BroadcastChannel !== "undefined") {
       const channel = new BroadcastChannel("iso-cookie-choices");
